@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FinancePro | Controle Financeiro</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- LOGIN -->
+
+    <section id="loginScreen" class="login-screen">
+
+        <div class="login-card">
+
+            <div class="logo">
+                <span class="logo-icon">F</span>
+                <h2>Finance<span>Pro</span></h2>
+            </div>
+
+            <h1>Acesse sua conta</h1>
+            <p>Gerencie suas finanças de maneira inteligente.</p>
+
+            <form id="loginForm">
+
+                <label>E-mail</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="seu@email.com"
+                    required
+                >
+
+                <label>Senha</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Sua senha"
+                    required
+                    minlength="6"
+                >
+
+                <button type="submit" id="loginButton">
+                    Entrar na plataforma
+                </button>
+
+                <button type="button" id="signupButton" class="signup-button">
+                    Criar uma conta
+                </button>
+
+                <p id="loginMessage" class="message"></p>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- APLICAÇÃO -->
+
+    <div id="app" class="app hidden">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span class="logo-icon">F</span>
+                <h2>Finance<span>Pro</span></h2>
+            </div>
+
+            <div class="menu-title">MENU PRINCIPAL</div>
+
+            <nav>
+                <a href="#" class="menu-item active">
+                    <span>▦</span>
+                    Dashboard
+                </a>
+
+                <a href="#transactions" class="menu-item">
+                    <span>⇄</span>
+                    Movimentações
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="user-info">
+                    <div class="avatar">F</div>
+                    <div>
+                        <strong>Minha conta</strong>
+                        <small id="userEmail"></small>
+                    </div>
+                </div>
+
+                <button id="logoutButton" class="logout-button">
+                    Sair da conta
+                </button>
+            </div>
+
+        </aside>
+
+
+        <!-- CONTEÚDO -->
+
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div>
+                    <span class="breadcrumb">Financeiro / Dashboard</span>
+                    <h1>Visão geral</h1>
+                    <p>Acompanhe o desempenho financeiro da sua operação.</p>
+                </div>
+
+                <div class="topbar-date" id="currentDate"></div>
+
+            </header>
+
+
+            <!-- CARDS -->
+
+            <section class="summary-grid">
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span>Saldo total</span>
+                        <span class="card-icon purple">R$</span>
+                    </div>
+
+                    <h2 id="totalBalance">R$ 0,00</h2>
+                    <small>Receitas menos despesas</small>
+                </div>
+
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span>Receitas</span>
+                        <span class="card-icon green">↗️</span>
+                    </div>
+
+                    <h2 id="totalIncome">R$ 0,00</h2>
+                    <small>Total de entradas</small>
+                </div>
+
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span>Despesas</span>
+                        <span class="card-icon red">↘️</span>
+                    </div>
+
+                    <h2 id="totalExpense">R$ 0,00</h2>
+                    <small>Total de saídas</small>
+                </div>
+
+            </section>
+
+
+            <!-- MOVIMENTAÇÕES -->
+
+            <section id="transactions" class="transactions-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Movimentações financeiras</h2>
+                        <p>Gerencie todas as entradas e saídas.</p>
+                    </div>
+
+                    <button id="newTransactionButton" class="primary-button">
+                        + Nova movimentação
+                    </button>
+
+                </div>
+
+
+                <!-- FORMULÁRIO -->
+
+                <div id="transactionFormContainer" class="form-container hidden">
+
+                    <div class="form-header">
+                        <h3 id="formTitle">Nova movimentação</h3>
+                        <button id="closeFormButton" class="close-button" type="button">×</button>
+                    </div>
+
+                    <form id="transactionForm">
+
+                        <input type="hidden" id="transactionId">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label>Descrição</label>
+                                <input
+                                    type="text"
+                                    id="description"
+                                    placeholder="Ex: Pagamento de cliente"
+                                    required
+                                    maxlength="150"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Valor (R$)</label>
+                                <input
+                                    type="number"
+                                    id="amount"
+                                    placeholder="0,00"
+                                    min="0.01"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Tipo</label>
+                                <select id="type" required>
+                                    <option value="income">Receita</option>
+                                    <option value="expense">Despesa</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Categoria</label>
+                                <select id="category" required>
+                                    <option value="Serviços">Serviços</option>
+                                    <option value="Vendas">Vendas</option>
+                                    <option value="Fornecedores">Fornecedores</option>
+                                    <option value="Salários">Salários</option>
+                                    <option value="Impostos">Impostos</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Aluguel">Aluguel</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Data</label>
+                                <input
+                                    type="date"
+                                    id="transactionDate"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button type="button" id="cancelButton" class="secondary-button">
+                                Cancelar
+                            </button>
+
+                            <button type="submit" class="primary-button" id="saveButton">
+                                Salvar movimentação
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- FILTROS -->
+
+                <div class="filter-bar">
+
+                    <div class="filter-buttons">
+                        <button class="filter-button active" data-filter="all">
+                            Todas
+                        </button>
+
+                        <button class="filter-button" data-filter="income">
+                            Receitas
+                        </button>
+
+                        <button class="filter-button" data-filter="expense">
+                            Despesas
+                        </button>
+                    </div>
+
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Buscar movimentação..."
+                    >
+
+                </div>
+
+
+                <!-- TABELA -->
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Valor</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="transactionsList">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    Carregando movimentações...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="tableMessage" class="table-message"></p>
+
+            </section>
+
+            <footer>
+                ©️ 2026 FinancePro — Gestão financeira inteligente.
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
